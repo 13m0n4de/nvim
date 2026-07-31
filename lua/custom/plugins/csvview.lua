@@ -1,7 +1,6 @@
-return {
-  'hat0uma/csvview.nvim',
-  ---@module "csvview"
-  ---@type CsvView.Options
+vim.pack.add { 'https://github.com/hat0uma/csvview.nvim' }
+
+require('csvview').setup {
   opts = {
     parser = {
       comments = { '#', '//' },
@@ -34,5 +33,4 @@ return {
       jump_prev_row = { '<S-Enter>', mode = { 'n', 'v' } },
     },
   },
-  cmd = { 'CsvViewEnable', 'CsvViewDisable', 'CsvViewToggle' },
 }
