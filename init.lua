@@ -108,7 +108,7 @@ vim.opt.shiftwidth = 4 -- Number of spaces to use for each step of (auto)indent
 vim.opt.softtabstop = 4 -- Number of spaces that a <Tab> counts for while editing
 
 -- Disable line wrapping
-vim.opt.wrap = false
+vim.opt.wrap = true
 
 -- Make line numbers default
 vim.o.number = true
@@ -633,6 +633,8 @@ require('lazy').setup({
             formatterMode = 'typstyle',
           },
         },
+        svelte = {},
+        clojure_lsp = {},
         -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
         --
         -- Some languages (like typescript) have entire language plugins that can be useful:
@@ -746,6 +748,7 @@ require('lazy').setup({
         yaml = { 'yamlfmt' },
         gdscript = { 'gdformat' },
         racket = { 'racofmt' },
+        -- clojure = { 'cljfmt' },
         -- Conform can also run multiple formatters sequentially
         -- python = { "isort", "black" },
         --
