@@ -8,12 +8,15 @@ vim.pack.add {
 }
 
 vim.keymap.set('n', '\\', '<Cmd>Neotree reveal<CR>', { desc = 'NeoTree reveal', silent = true })
+vim.keymap.set('n', '<leader>op', '<Cmd>Neotree filesystem reveal toggle<CR>', { desc = '[O]pen [P]roject sidebar', silent = true })
 
 require('neo-tree').setup {
   filesystem = {
+    use_libuv_file_watcher = true,
     window = {
       mappings = {
         ['\\'] = 'close_window',
+        ['<space>'] = 'none',
       },
     },
   },

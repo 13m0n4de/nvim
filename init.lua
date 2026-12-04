@@ -217,7 +217,7 @@ do
     },
   }
 
-  vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
+  vim.keymap.set('n', '<leader>cx', vim.diagnostic.setloclist, { desc = '[C]ode diagnostics (quickfi[x])' })
 
   -- Exit terminal mode in the builtin terminal with a shortcut that is a bit easier
   -- for people to discover. Otherwise, you normally need to press <C-\><C-n>, which
@@ -244,6 +244,18 @@ do
 
   vim.keymap.set({ 'i', 'v' }, 'jk', '<Esc>', { desc = 'Exit insert mode with jk' })
   vim.keymap.set('n', '<C-s>', '<cmd>w<CR>', { desc = 'Save file' })
+  vim.keymap.set('n', '<leader>`', '<cmd>b#<CR>', { desc = 'Switch to last buffer' })
+
+  -- File & Buffer keymaps (Doom Emacs style)
+  vim.keymap.set('n', '<leader>fs', '<cmd>w<CR>', { desc = '[F]ile [S]ave' })
+  vim.keymap.set('n', '<leader>bk', '<cmd>bdelete<CR>', { desc = '[B]uffer [K]ill' })
+  vim.keymap.set('n', '<leader>bd', '<cmd>bdelete<CR>', { desc = '[B]uffer [D]elete' })
+  vim.keymap.set('n', '<leader>b]', '<cmd>bnext<CR>', { desc = '[B]uffer next' })
+  vim.keymap.set('n', '<leader>b[', '<cmd>bprevious<CR>', { desc = '[B]uffer previous' })
+
+  -- Quit keymaps (Doom Emacs style)
+  vim.keymap.set('n', '<leader>qq', '<cmd>qa<CR>', { desc = '[Q]uit' })
+  vim.keymap.set('n', '<leader>qQ', '<cmd>qa!<CR>', { desc = '[Q]uit without saving' })
 
   -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
   -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
@@ -380,9 +392,16 @@ do
     icons = { mappings = vim.g.have_nerd_font },
     -- Document existing key chains
     spec = {
+      { '<leader>b', group = '[B]uffer' },
+      { '<leader>c', group = '[C]ode', mode = { 'n', 'v' } },
+      { '<leader>d', group = '[D]ebug' },
+      { '<leader>f', group = '[F]ile' },
+      { '<leader>g', group = '[G]it', mode = { 'n', 'v' } },
+      { '<leader>o', group = '[O]pen' },
+      { '<leader>q', group = '[Q]uit' },
       { '<leader>s', group = '[S]earch', mode = { 'n', 'v' } },
       { '<leader>t', group = '[T]oggle' },
-      { '<leader>h', group = 'Git [H]unk', mode = { 'n', 'v' } }, -- Enable gitsigns recommended keymaps first
+      { '<leader>w', proxy = '<c-w>', group = '[W]indow' },
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
     },
   }
@@ -517,14 +536,32 @@ do
   vim.keymap.set('n', '<leader>sh', builtin.help_tags, { desc = '[S]earch [H]elp' })
   vim.keymap.set('n', '<leader>sk', builtin.keymaps, { desc = '[S]earch [K]eymaps' })
   vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
-  vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
+  vim.keymap.set(
+    'n',
+    '<leader>ss',
+    function()
+      builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
+        winblend = 10,
+        previewer = false,
+      })
+    end,
+    { desc = '[S]earch in current buffer' }
+  )
+  vim.keymap.set('n', '<leader>sp', builtin.live_grep, { desc = '[S]earch [P]roject (grep)' })
+  vim.keymap.set('n', '<leader>st', builtin.builtin, { desc = '[S]earch [T]elescope builtins' })
   vim.keymap.set({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
   vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
   vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
   vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
   vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
   vim.keymap.set('n', '<leader>sc', builtin.commands, { desc = '[S]earch [C]ommands' })
-  vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = '[ ] Find existing buffers' })
+  vim.keymap.set('n', '<leader><leader>', builtin.find_files, { desc = '[ ] Find files in project' })
+  vim.keymap.set('n', '<leader>,', builtin.buffers, { desc = '[,] Switch buffer' })
+  vim.keymap.set('n', '<leader>:', builtin.commands, { desc = '[:] Execute command' })
+  vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = '[F]ile [F]ind' })
+  vim.keymap.set('n', '<leader>fr', builtin.oldfiles, { desc = '[F]ile [R]ecent' })
+  vim.keymap.set('n', '<leader>fp', function() builtin.find_files { cwd = vim.fn.stdpath 'config', follow = true } end, { desc = '[F]ile [P]rivate config' })
+  vim.keymap.set('n', '<leader>bb', builtin.buffers, { desc = '[B]uffer switch' })
 
   -- Add Telescope-based LSP pickers when an LSP attaches to a buffer.
   -- If you later switch picker plugins, this is where to update these mappings.
@@ -535,6 +572,7 @@ do
 
       -- Find references for the word under your cursor.
       vim.keymap.set('n', 'grr', builtin.lsp_references, { buffer = buf, desc = '[G]oto [R]eferences' })
+      vim.keymap.set('n', 'gD', builtin.lsp_references, { buffer = buf, desc = '[G]oto References' })
 
       -- Jump to the implementation of the word under your cursor.
       -- Useful when your language has ways of declaring types without an actual implementation.
@@ -544,10 +582,12 @@ do
       -- This is where a variable was first declared, or where a function is defined, etc.
       -- To jump back, press <C-t>.
       vim.keymap.set('n', 'grd', builtin.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
+      vim.keymap.set('n', 'gd', builtin.lsp_definitions, { buffer = buf, desc = '[G]oto [D]efinition' })
 
       -- Fuzzy find all the symbols in your current document.
       -- Symbols are things like variables, functions, types, etc.
       vim.keymap.set('n', 'gO', builtin.lsp_document_symbols, { buffer = buf, desc = 'Open Document Symbols' })
+      vim.keymap.set('n', '<leader>si', builtin.lsp_document_symbols, { buffer = buf, desc = '[S]earch [I]menu (document symbols)' })
 
       -- Fuzzy find all the symbols in your current workspace.
       -- Similar to document symbols, except searches over your entire project.
@@ -560,14 +600,7 @@ do
     end,
   })
 
-  -- Override default behavior and theme when searching
-  vim.keymap.set('n', '<leader>/', function()
-    -- You can pass additional configuration to Telescope to change the theme, layout, etc.
-    builtin.current_buffer_fuzzy_find(require('telescope.themes').get_dropdown {
-      winblend = 10,
-      previewer = false,
-    })
-  end, { desc = '[/] Fuzzily search in current buffer' })
+  vim.keymap.set('n', '<leader>/', builtin.live_grep, { desc = '[/] Search project (grep)' })
 
   -- It's also possible to pass additional configuration options.
   --  See `:help telescope.builtin.live_grep()` for information about particular keys
@@ -642,10 +675,12 @@ do
       -- Rename the variable under your cursor.
       --  Most Language Servers support renaming across files, etc.
       map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
+      map('<leader>cr', vim.lsp.buf.rename, '[C]ode [R]ename')
 
       -- Execute a code action, usually your cursor needs to be on top of an error
       -- or a suggestion from your LSP for this to activate.
       map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
+      map('<leader>ca', vim.lsp.buf.code_action, '[C]ode [A]ction', { 'n', 'x' })
 
       -- WARN: This is not Goto Definition, this is Goto Declaration.
       --  For example, in C this would take you to the header.
@@ -704,7 +739,7 @@ do
     taplo = {},
     bashls = {},
     tailwindcss = {},
-    marksman = {},
+    rumdl = {},
     tinymist = {
       settings = {
         formatterMode = 'typstyle',
@@ -798,7 +833,7 @@ do
     format_on_save = function(bufnr)
       if not vim.g.format_on_save then return end
 
-      local disable_filetypes = { c = true, cpp = true }
+      local disable_filetypes = { cpp = true }
       if disable_filetypes[vim.bo[bufnr].filetype] then return nil end
 
       return {
@@ -817,14 +852,14 @@ do
     },
     formatters_by_ft = {
       -- lua = { 'stylua' },
-      markdown = { 'mdformat' },
       yaml = { 'yamlfmt' },
       gdscript = { 'gdformat' },
       racket = { 'racofmt' },
+      c = { 'clang-format' },
     },
   }
 
-  vim.keymap.set({ 'n', 'v' }, '<leader>f', function() require('conform').format { async = true } end, { desc = '[F]ormat buffer' })
+  vim.keymap.set({ 'n', 'v' }, '<leader>cf', function() require('conform').format { async = true } end, { desc = '[C]ode [F]ormat buffer' })
   vim.keymap.set('n', '<leader>tf', function()
     vim.g.format_on_save = not vim.g.format_on_save
     print('Format on save: ' .. tostring(vim.g.format_on_save))
